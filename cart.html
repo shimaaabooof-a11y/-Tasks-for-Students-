@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة منتج جديد وسلة المشتريات</title>
+</head>
+<body>
+
+    <h1>إضافة منتج جديد وسلة المشتريات</h1>
+
+    <!-- أدوات الـ DOM (عناصر الشاشة) -->
+    <input type="text" id="prodName" placeholder="اسم المنتج (مثال: درع قوي)">
+    <input type="number" id="prodPrice" placeholder="أدخل السعر">
+    <button id="addBtn">أضف للمتجر</button>
+
+    <!-- هذه الصناديق فارغة الآن، سنملأها بالنتيجة باستخدام جافا سكريبت -->
+    <div id="resultBox"></div>
+    <br>
+    <div id="cartTotal"></div>
+
+    <script>
+        // 1. القسم الأول: المصنع (الكلاس) مع حارس الأمن
+        class Product {
+            #price = 0; // الحقل السري المخفي
+
+            constructor(name, price) {
+                this.name = name;
+                this.price = price; // إرسال السعر للحارس للتعديل
+            }
+
+            get price() {
+                return this.#price;
+            }
+
+            set price(value) {
+                if (value <= 0) {
+                    // إنذار الخطر: حارس الأمان يضرب جرس الإنذار ويرمي الخطأ
+                    throw new Error("خطأ: لا يمكن إضافة منتج بسعر صفر أو سالب");
+                }
+                this.#price = value;
+            }
+        }
+
+        // 2. القسم الثاني: جلب سلة مشتريات فارغة
+        let shoppingCart = [];
+
+        // 3. القسم الثالث: التحكم بالشاشة (الروبوت والـ DOM)
+        // البحث والإمساك بجميع العناصر الموجودة على الشاشة
+        let myBtn = document.getElementById("addBtn");
+        let nameInput = document.getElementById("prodName");
+        let priceInput = document.getElementById("prodPrice");
+        let resultBox = document.getElementById("resultBox");
+        let cartTotal = document.getElementById("cartTotal");
+
+        // 4. الاستماع للأحداث: ماذا يحدث عندما نضغط على الزر
+        myBtn.onclick = function() {
+            try {
+                // نحاول أن نصنع هذا المنتج بالبيانات التي أدخلها المستخدم، ونحول النص إلى رقم
+                let newProduct = new Product(nameInput.value, Number(priceInput.value));
+
+                // نضع المنتج داخل السلة باستخدام أمر الدفع
+                shoppingCart.push(newProduct);
+
+                // التعديل والتغيير: يتغير لون الصندوق للأخضر ونكتب رسالة التهنئة
+                resultBox.style.backgroundColor = "#d4edda"; // خلفية خضراء فاتحة
+                resultBox.style.color = "green"; // لون النص أخضر
+                resultBox.innerText = `رائع! تمت إضافة "${newProduct.name}" بسعر ${newProduct.price} دولار.`;
+
+                // مرحلة الكاشير (حساب السعر الإجمالي)
+                let totalPrice = 0; // حصالة فارغة لتجمع فيها النقود
+
+                // نستخدم حلقة التكرار لتفتيش السلة منتجاً تلو الآخر
+                for (let item of shoppingCart) {
+                    // نفتح حقيبة المنتج، نأخذ سعره، ونضيفه للحصالة
+                    totalPrice = totalPrice + item.price;
+                }
+
+                // التعديل المباشر لعرض الفاتورة النهائية على الشاشة
+                cartTotal.style.fontWeight = "bold";
+                cartTotal.innerText = `المبلغ الإجمالي المطلوب في السلة: ${totalPrice} دولار`;
+
+            } catch (error) {
+                // شبكة الأمان التي تتلقف إنذار الحارس لإنقاذ الموقع من الانهيار
+                resultBox.style.backgroundColor = "#f8d7da"; // خلفية حمراء فاتحة
+                resultBox.style.color = "red"; // لون النص أحمر
+                resultBox.innerText = `X ${error.message}`; // تطبع للمستخدم الرسالة التي كتبها الحارس ليفهم المشكلة
+            }
+        };
+    </script>
+</body>
+</html>

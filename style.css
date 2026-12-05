@@ -1,0 +1,12 @@
+body {
+  background: #f2f5f9;
+  font-family: Arial, sans-serif;
+}
+.main-card {
+  border: 0;
+  border-radius: 16px;
+}
+h1 { color: #254a75; font-size: 1.7rem; }
+.form-control { min-height: 44px; }
+.table thead { background-color: #eaf1f8; }
+.report-box { background: #eef8f1; border: 1px solid #cce6d2; border-radius: 12px; padding: 16px; }
